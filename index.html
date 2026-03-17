@@ -1,6 +1,40 @@
 <!doctype html>
 <html lang="en">
   <head>
+
+    <!-- AI Guardian Watcher (Auto-injected by Labcore) -->
+    <script>
+        (function() {
+            if (window === window.parent) return; // Only run inside iframe
+            const originalError = console.error;
+            console.error = function(...args) {
+                window.parent.postMessage({ type: 'preview-error', message: args.join(' ') }, '*');
+                originalError.apply(console, args);
+            };
+            window.onerror = function(message) {
+                window.parent.postMessage({ type: 'preview-error', message: message }, '*');
+            };
+            window.addEventListener('unhandledrejection', (event) => {
+                window.parent.postMessage({ type: 'preview-error', message: event.reason?.message || 'Unhandled Promise Rejection' }, '*');
+            });
+            // Try to hook into Vite overlay if present
+            const observer = new MutationObserver((mutationsList) => {
+                for (let mutation of mutationsList) {
+                    if (mutation.type === 'childList') {
+                        const viteErrorOverlay = document.querySelector('vite-error-overlay');
+                        if (viteErrorOverlay && viteErrorOverlay.shadowRoot) {
+                            const pre = viteErrorOverlay.shadowRoot.querySelector('.message-body');
+                            if (pre) {
+                                window.parent.postMessage({ type: 'preview-error', message: pre.textContent }, '*');
+                            }
+                        }
+                    }
+                }
+            });
+            window.addEventListener('load', () => observer.observe(document.body, { childList: true, subtree: true }));
+        })();
+    </script>
+            
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>apk-hub-store</title>

@@ -1,197 +1,234 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
-// Estilos integrados para cumplir con el diseño futurista neón
+// --- MOCK DATA ---
+const APPS_DATA = [
+  { id: 1, name: "Neural Draw", category: "Creatividad", rating: 4.9, icon: "🎨", dev: "DeepMind Pixels", banner: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80", price: "Libre", featured: true },
+  { id: 2, name: "Cyber Drive", category: "Juegos", rating: 4.7, icon: "🏎️", dev: "Neon Games", banner: "https://images.unsplash.com/photo-1614850523296-e8c0a9693a4a?auto=format&fit=crop&w=800&q=80", price: "Premium", featured: true },
+  { id: 3, name: "Task Flow", category: "Productividad", rating: 4.8, icon: "📅", dev: "Sync Corp", banner: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80", price: "Libre", featured: false },
+  { id: 4, name: "Vibe Mesh", category: "Social", rating: 4.5, icon: "🌐", dev: "Social Layer", banner: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&w=800&q=80", price: "Libre", featured: false },
+  { id: 5, name: "Quantum Code", category: "Herramientas", rating: 5.0, icon: "🛡️", dev: "Bit Shield", banner: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=800&q=80", price: "Libre", featured: false },
+  { id: 6, name: "Sleep Sonic", category: "Salud", rating: 4.6, icon: "🌙", dev: "Zen Labs", banner: "https://images.unsplash.com/photo-1511270339309-c1f09988bc0d?auto=format&fit=crop&w=800&q=80", price: "Suscripción", featured: false },
+];
+
+const CATEGORIES = ["Todos", "Juegos", "Productividad", "Creatividad", "Social", "Salud"];
+
+// --- ESTILOS PREMIUM ---
 const styles = {
   container: {
     minHeight: '100vh',
-    backgroundColor: '#05050a',
-    color: '#e0e0e0',
-    fontFamily: "'Segoe UI', Roboto, sans-serif",
-    padding: '20px',
-  },
-  nav: {
-    display: 'flex',
-    justifyContent: 'center',
-    gap: '20px',
-    marginBottom: '40px',
-    borderBottom: '1px solid #1a1a2e',
-    paddingBottom: '20px'
-  },
-  navBtn: (active) => ({
-    background: 'transparent',
-    border: active ? '1px solid #00f2ff' : '1px solid #333',
-    color: active ? '#00f2ff' : '#888',
-    padding: '10px 20px',
-    cursor: 'pointer',
-    borderRadius: '4px',
-    textTransform: 'uppercase',
-    letterSpacing: '2px',
-    transition: '0.3s',
-    boxShadow: active ? '0 0 15px rgba(0, 242, 255, 0.3)' : 'none'
-  }),
-  card: {
-    background: 'rgba(20, 20, 35, 0.8)',
-    borderRadius: '12px',
-    padding: '25px',
-    border: '1px solid #2a2a40',
-    backdropFilter: 'blur(10px)',
-    maxWidth: '800px',
-    margin: '0 auto'
-  },
-  neonText: {
-    color: '#00f2ff',
-    textShadow: '0 0 8px rgba(0, 242, 255, 0.6)',
-    textAlign: 'center'
-  },
-  input: {
-    width: '100%',
-    padding: '12px',
-    margin: '10px 0',
-    backgroundColor: '#0a0a15',
-    border: '1px solid #333',
+    backgroundColor: '#000000',
+    backgroundImage: 'radial-gradient(circle at 50% -20%, #1a1a2e 0%, #000 80%)',
     color: '#fff',
-    borderRadius: '5px'
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    paddingBottom: '100px', // Espacio para la nav inferior
   },
-  buttonPrimary: {
-    background: 'linear-gradient(45deg, #7000ff, #00f2ff)',
-    border: 'none',
-    color: '#000',
+  glassCard: {
+    background: 'rgba(28, 28, 30, 0.7)',
+    backdropFilter: 'blur(25px) saturate(180%)',
+    WebkitBackdropFilter: 'blur(25px) saturate(180%)',
+    border: '1px solid rgba(255, 255, 255, 0.1)',
+    borderRadius: '24px',
+    overflow: 'hidden',
+    transition: 'transform 0.3s ease',
+  },
+  sectionTitle: {
+    fontSize: '28px',
+    fontWeight: '700',
+    margin: '30px 20px 15px 20px',
+    letterSpacing: '-0.5px'
+  },
+  horizontalScroll: {
+    display: 'flex',
+    overflowX: 'auto',
+    gap: '16px',
+    padding: '0 20px 20px 20px',
+    scrollbarWidth: 'none',
+    msOverflowStyle: 'none'
+  },
+  heroBadge: {
+    position: 'absolute',
+    top: '20px',
+    left: '20px',
+    background: 'rgba(0,0,0,0.5)',
+    padding: '4px 12px',
+    borderRadius: '12px',
+    fontSize: '12px',
     fontWeight: 'bold',
-    padding: '12px 25px',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    width: '100%',
-    marginTop: '15px'
+    textTransform: 'uppercase'
   },
-  statusBadge: (safe) => ({
-    padding: '5px 15px',
+  bottomNav: {
+    position: 'fixed',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '85px',
+    background: 'rgba(10, 10, 10, 0.8)',
+    backdropFilter: 'blur(15px)',
+    borderTop: '1px solid rgba(255,255,255,0.1)',
+    display: 'flex',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingBottom: '15px',
+    zIndex: 1000
+  },
+  navItem: (active) => ({
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: '4px',
+    color: active ? '#007AFF' : '#8E8E93',
+    cursor: 'pointer',
+    fontSize: '10px',
+    transition: '0.2s',
+    border: 'none',
+    background: 'none'
+  }),
+  downloadBtn: {
+    background: 'rgba(255,255,255,0.1)',
+    color: '#007AFF',
+    border: 'none',
+    padding: '6px 16px',
     borderRadius: '20px',
-    fontSize: '0.8rem',
-    backgroundColor: safe ? 'rgba(0, 255, 127, 0.1)' : 'rgba(255, 0, 80, 0.1)',
-    color: safe ? '#00ff7f' : '#ff0050',
-    border: `1px solid ${safe ? '#00ff7f' : '#ff0050'}`,
-    display: 'inline-block'
-  })
+    fontWeight: 'bold',
+    fontSize: '14px',
+    cursor: 'pointer'
+  }
 };
 
 function App() {
-  const [view, setView] = useState('home'); // home, upload, audit, testers
+  const [view, setView] = useState('hoy'); 
+  const [selectedCat, setSelectedCat] = useState('Todos');
   const [isScanning, setIsScanning] = useState(false);
-  const [scanResult, setScanResult] = useState(null);
 
-  // Datos de ejemplo para Testers
-  const testers = [
-    { id: 1, name: "Nexus_Alpha", stars: 5, comment: "La optimización en Android 14 es impecable.", date: "2023-10-24" },
-    { id: 2, name: "CyberGhost", stars: 4, comment: "Interfaz fluida, pero requiere mucho almacenamiento.", date: "2023-10-22" },
-    { id: 3, name: "ZeroDay", stars: 2, comment: "Detecté bugs en el login con social media.", date: "2023-10-20" },
-  ];
+  const filteredApps = selectedCat === 'Todos' 
+    ? APPS_DATA 
+    : APPS_DATA.filter(a => a.category === selectedCat);
 
-  const handleSimulateScan = () => {
-    setIsScanning(true);
-    setScanResult(null);
-    setTimeout(() => {
-      setIsScanning(false);
-      setScanResult('SAFE');
-    }, 3000);
-  };
-
-  const renderHome = () => (
-    <div style={{ textAlign: 'center' }}>
-      <h1 style={styles.neonText}>APK HUB QUANTUM</h1>
-      <p style={{ color: '#888' }}>La red descentralizada de distribución de software móvil.</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginTop: '40px' }}>
-        <div style={styles.card}><h3>1.2k+</h3><p>APKs Subidas</p></div>
-        <div style={styles.card}><h3>45</h3><p>Nodos de Auditoría</p></div>
-        <div style={styles.card}><h3>99.9%</h3><p>Seguridad</p></div>
-      </div>
-    </div>
-  );
-
-  const renderUpload = () => (
-    <div style={styles.card}>
-      <h2 style={styles.neonText}>REGISTRO DE DESARROLLADOR</h2>
-      <form onSubmit={(e) => e.preventDefault()}>
-        <label>Nombre del APK</label>
-        <input style={styles.input} placeholder="p.ej. Quantum Browser" />
-        <label>Versión</label>
-        <input style={styles.input} placeholder="v1.0.4-beta" />
-        <label>Descripción del Proyecto</label>
-        <textarea style={{ ...styles.input, height: '100px' }} placeholder="Detalla las funciones principales..."></textarea>
-        <label>Icono del APK (URL)</label>
-        <input style={styles.input} placeholder="https://image-cloud.com/icon.png" />
-        <button style={styles.buttonPrimary}>INICIAR PROTOCOLO DE SUBIDA</button>
-      </form>
-    </div>
-  );
-
-  const renderAudit = () => (
-    <div style={styles.card}>
-      <h2 style={styles.neonText}>AUDITORÍA ANTIVIRUS NEURAL</h2>
-      <p style={{ textAlign: 'center' }}>Analizando integridad de paquetes mediante escaneo heurístico.</p>
-      <div style={{ padding: '40px', textAlign: 'center', border: '2px dashed #333', margin: '20px 0' }}>
-        {isScanning ? (
-          <div className="scanner-animation">
-            <p style={{ color: '#7000ff' }}>[ ANALIZANDO CAPAS DEL BINARIO... ]</p>
-            <div style={{ width: '100%', height: '4px', background: '#222', marginTop: '10px' }}>
-              <div style={{ width: '60%', height: '100%', background: '#00f2ff', boxShadow: '0 0 10px #00f2ff' }}></div>
+  // Render Hoy (Featured)
+  const renderHoy = () => (
+    <div style={{ padding: '20px' }}>
+      <p style={{ color: '#8E8E93', fontWeight: 'bold', marginBottom: '5px' }}>LUNES 24 DE JUNIO</p>
+      <h1 style={{ ...styles.sectionTitle, margin: '0 0 25px 0', fontSize: '34px' }}>Hoy</h1>
+      
+      {APPS_DATA.filter(a => a.featured).map(app => (
+        <div key={app.id} style={{ ...styles.glassCard, position: 'relative', marginBottom: '30px' }}>
+          <img src={app.banner} style={{ width: '100%', height: '400px', objectFit: 'cover' }} alt="Banner" />
+          <div style={styles.heroBadge}>LO IMPORTANTE</div>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '20px', background: 'linear-gradient(transparent, rgba(0,0,0,0.9))' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+              <span style={{ fontSize: '40px' }}>{app.icon}</span>
+              <div>
+                <h3 style={{ margin: 0 }}>{app.name}</h3>
+                <p style={{ margin: 0, color: '#8E8E93' }}>{app.dev}</p>
+              </div>
             </div>
           </div>
-        ) : scanResult ? (
-          <div>
-            <div style={styles.statusBadge(true)}>STATUS: SEGURO (AES-256 VERIFIED)</div>
-            <p style={{ marginTop: '15px' }}>Archivo: quantum_v1.apk | Tamaño: 45MB</p>
-          </div>
-        ) : (
-          <p>No hay archivos en la cola de escaneo.</p>
-        )}
-      </div>
-      <button 
-        style={styles.buttonPrimary} 
-        disabled={isScanning}
-        onClick={handleSimulateScan}
-      >
-        {isScanning ? 'ESTABLECIENDO CONEXIÓN...' : 'ESCANEAR ÚLTIMA SUBIDA'}
-      </button>
-    </div>
-  );
-
-  const renderTesters = () => (
-    <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-      <h2 style={styles.neonText}>FEEDBACK DE LA COMUNIDAD</h2>
-      {testers.map(t => (
-        <div key={t.id} style={{ ...styles.card, marginBottom: '15px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong style={{ color: '#00f2ff' }}>@{t.name}</strong>
-            <span style={{ color: '#ffd700' }}>
-              {'★'.repeat(t.stars)}{'☆'.repeat(5 - t.stars)}
-            </span>
-          </div>
-          <p style={{ fontStyle: 'italic', margin: '15px 0' }}>"{t.comment}"</p>
-          <small style={{ color: '#555' }}>Fecha de reporte: {t.date}</small>
         </div>
       ))}
     </div>
   );
 
+  // Render Catálogo de Apps
+  const renderApps = () => (
+    <div>
+      <h1 style={styles.sectionTitle}>Apps</h1>
+      <div style={styles.horizontalScroll}>
+        {CATEGORIES.map(cat => (
+          <button 
+            key={cat} 
+            onClick={() => setSelectedCat(cat)}
+            style={{
+              padding: '10px 18px',
+              borderRadius: '20px',
+              border: 'none',
+              background: selectedCat === cat ? '#fff' : 'rgba(255,255,255,0.1)',
+              color: selectedCat === cat ? '#000' : '#fff',
+              fontWeight: '600',
+              whiteSpace: 'nowrap',
+              cursor: 'pointer'
+            }}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ padding: '0 20px' }}>
+        {filteredApps.map(app => (
+          <div key={app.id} style={{ display: 'flex', alignItems: 'center', padding: '15px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+            <div style={{ fontSize: '45px', marginRight: '15px', background: 'rgba(255,255,255,0.05)', width: '60px', height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '15px' }}>
+              {app.icon}
+            </div>
+            <div style={{ flex: 1 }}>
+              <h4 style={{ margin: 0 }}>{app.name}</h4>
+              <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: '#8E8E93' }}>{app.category} • {app.rating} ★</p>
+            </div>
+            <button style={styles.downloadBtn}>{app.price}</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderSecurity = () => (
+    <div style={{ padding: '20px' }}>
+      <h1 style={styles.sectionTitle}>Escaneo Neural</h1>
+      <div style={{ ...styles.glassCard, padding: '40px', textAlign: 'center' }}>
+        <div style={{ fontSize: '60px', marginBottom: '20px' }}>🛡️</div>
+        <h2>Seguridad Proactiva</h2>
+        <p style={{ color: '#8E8E93', marginBottom: '30px' }}>Analizando integridad de las apps instaladas mediante IA avanzada.</p>
+        
+        <div style={{ height: '10px', background: 'rgba(255,255,255,0.1)', borderRadius: '5px', overflow: 'hidden', marginBottom: '20px' }}>
+            <div style={{ width: isScanning ? '100%' : '30%', height: '100%', background: '#007AFF', transition: 'all 3s ease' }}></div>
+        </div>
+
+        <button 
+          onClick={() => { setIsScanning(true); setTimeout(() => setIsScanning(false), 3000); }}
+          style={{ ...styles.downloadBtn, width: '100%', padding: '15px', fontSize: '16px' }}
+        >
+          {isScanning ? 'Protegiendo...' : 'Iniciar Escaneo de Seguridad'}
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div style={styles.container}>
-      <nav style={styles.nav}>
-        <button onClick={() => setView('home')} style={styles.navBtn(view === 'home')}>Tienda</button>
-        <button onClick={() => setView('upload')} style={styles.navBtn(view === 'upload')}>Publicar</button>
-        <button onClick={() => setView('audit')} style={styles.navBtn(view === 'audit')}>Seguridad</button>
-        <button onClick={() => setView('testers')} style={styles.navBtn(view === 'testers')}>Testers</button>
-      </nav>
-
-      <main>
-        {view === 'home' && renderHome()}
-        {view === 'upload' && renderUpload()}
-        {view === 'audit' && renderAudit()}
-        {view === 'testers' && renderTesters()}
+      {/* Dynamic Content */}
+      <main style={{ maxWidth: '600px', margin: '0 auto', animation: 'fadeIn 0.5s ease' }}>
+        {view === 'hoy' && renderHoy()}
+        {view === 'apps' && renderApps()}
+        {(view === 'juegos' || view === 'arcad') && renderApps()}
+        {view === 'security' && renderSecurity()}
       </main>
 
-      <footer style={{ marginTop: '50px', textAlign: 'center', fontSize: '0.8rem', color: '#444' }}>
-        APK-HUB-STORE © 2024 | SECURE_STORAGE_V3
-      </footer>
+      {/* Apple Style Bottom Nav */}
+      <nav style={styles.bottomNav}>
+        <button label="Hoy" onClick={() => setView('hoy')} style={styles.navItem(view === 'hoy')}>
+          <span style={{ fontSize: '24px' }}>📅</span>
+          <span>Hoy</span>
+        </button>
+        <button label="Juegos" onClick={() => {setView('apps'); setSelectedCat('Juegos')}} style={styles.navItem(view === 'juegos')}>
+          <span style={{ fontSize: '24px' }}>🚀</span>
+          <span>Juegos</span>
+        </button>
+        <button label="Apps" onClick={() => {setView('apps'); setSelectedCat('Todos')}} style={styles.navItem(view === 'apps')}>
+          <span style={{ fontSize: '24px' }}>📱</span>
+          <span>Apps</span>
+        </button>
+        <button label="Arcade" onClick={() => setView('security')} style={styles.navItem(view === 'security')}>
+          <span style={{ fontSize: '24px' }}>🛡️</span>
+          <span>Audit</span>
+        </button>
+      </nav>
+
+      <style>
+        {`
+          @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+          * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+          ::-webkit-scrollbar { display: none; }
+        `}
+      </style>
     </div>
   );
 }
